@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>質感選物小舖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        }
+
+        body {
+            background-color: #e8f5e9;
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 導覽列 */
+        header {
+            background-color: #ffffff;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #2e7d32;
+            letter-spacing: 1px;
+        }
+
+        .cart-btn {
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+
+        .cart-btn:hover {
+            background-color: #1b5e20;
+        }
+
+        /* 主要內容區 */
+        main {
+            max-width: 1200px;
+            width: 100%;
+            margin: 30px auto;
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        .section-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: #1b5e20;
+            margin-bottom: 20px;
+            border-left: 4px solid #2e7d32;
+            padding-left: 10px;
+        }
+
+        /* 商品網格 */
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+            gap: 20px;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            background-color: #f1f8f6;
+        }
+
+        .product-info {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            flex: 1;
+            justify-content: space-between;
+        }
+
+        .product-name {
+            font-size: 15px;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 4px;
+        }
+
+        .product-category {
+            font-size: 12px;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+
+        .product-footer {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: bold;
+            color: #c0392b;
+        }
+
+        .add-to-cart {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            width: 100%;
+            text-align: center;
+            transition: background 0.2s;
+        }
+
+        .add-to-cart:hover {
+            background-color: #388e3c;
+        }
+
+        /* 購物車側邊欄 */
+        .cart-sidebar {
+            position: fixed;
+            top: 0;
+            right: -350px;
+            width: 350px;
+            height: 100%;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0,0,0,0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-sidebar.open {
+            right: 0;
+        }
+
+        .cart-header {
+            padding: 20px;
+            background: #2e7d32;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .close-cart {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .cart-items {
+            padding: 20px;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .cart-footer {
+            padding: 20px;
+            border-top: 1px solid #eee;
+            background: #fafafa;
+        }
+
+        .total-price {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            background-color: #2e7d32;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .checkout-btn:hover {
+            background-color: #1b5e20;
+        }
+
+        /* 超大、緩慢且帶翅膀的百鈔飛走動畫 */
+        @keyframes floatWingedMoney {
+            0% {
+                transform: translate(0, 0) scale(0.4) rotate(0deg);
+                opacity: 0;
+            }
+            25% {
+                transform: translate(var(--mid-x), var(--mid-y)) scale(2.0) rotate(-15deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--end-x), var(--end-y)) scale(0.8) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .flying-money {
+            position: fixed;
+            font-size: 46px;
+            pointer-events: none;
+            z-index: 9999;
+            animation: floatWingedMoney 1.8s cubic-bezier(0.15, 0.85, 0.35, 1.1) forwards;
+            filter: drop-shadow(0 4px 8px rgba(192, 57, 43, 0.3));
+        }
+
+        /* 遮罩 */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.3);
+            display: none;
+            z-index: 900;
+        }
+
+        .overlay.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">🌿 質感選物小舖</div>
+        <button class="cart-btn" onclick="toggleCart()">
+            🛒 購物車 (<span id="cart-count">0</span>)
+        </button>
+    </header>
+
+    <main>
+        <div class="section-title">精選居家與生活好物</div>
+        <div class="product-grid" id="product-grid">
+            <!-- 商品由 JS 動態生成 -->
+        </div>
+    </main>
+
+    <!-- 購物車側邊欄 -->
+    <div class="overlay" id="overlay" onclick="toggleCart()"></div>
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h3>您的購物車</h3>
+            <button class="close-cart" onclick="toggleCart()">×</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <p style="color: #888; text-align: center; margin-top: 20px;">購物車目前是空的</p>
+        </div>
+        <div class="cart-footer">
+            <div class="total-price">
+                <span>總計：</span>
+                <span id="total-amount">NT$ 0</span>
+            </div>
+            <button class="checkout-btn" onclick="alert('結帳成功！感謝您的購買 🌿')">前往結帳</button>
+        </div>
+    </div>
+
+    <script>
+        const products = [
+            { id: 1, name: "北歐風舒適扶手椅", category: "客廳家具", price: 5990, img: "https://images.unsplash.com/photo-1580481077494-e3299ac25e94?auto=format&fit=crop&w=400&q=80" },
+            { id: 2, name: "簡約木紋咖啡桌", category: "桌類家具", price: 1290, img: "https://images.unsplash.com/photo-1533090161767-e6ffed986c88?auto=format&fit=crop&w=400&q=80" },
+            { id: 3, name: "多層抽屜收納櫃", category: "收納系列", price: 4500, img: "https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=400&q=80" },
+            { id: 4, name: "衣物防塵收納盒", category: "收納配件", price: 399, img: "https://images.unsplash.com/photo-1616046229478-9901c5536a45?auto=format&fit=crop&w=400&q=80" },
+            { id: 5, name: "簡約實木圓凳", category: "座椅系列", price: 399, img: "https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=400&q=80" },
+            { id: 6, name: "金屬質感閱讀檯燈", category: "燈具照明", price: 699, img: "https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=400&q=80" },
+            { id: 7, name: "天然植萃香氛蠟燭", category: "居家裝飾", price: 299, img: "https://images.unsplash.com/photo-1608571423902-eed4a5ad8108?auto=format&fit=crop&w=400&q=80" },
+            { id: 8, name: "強化玻璃質感餐盤", category: "餐廚用品", price: 49, img: "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=400&q=80" },
+            { id: 9, name: "棉麻質感抱枕套", category: "織品地毯", price: 149, img: "https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?auto=format&fit=crop&w=400&q=80" },
+            { id: 10, name: "北歐風細緻地毯", category: "織品地毯", price: 7990, img: "https://images.unsplash.com/photo-1600121848594-d8644e57abab?auto=format&fit=crop&w=400&q=80" },
+            { id: 11, name: "質感層架收納書櫃", category: "收納系列", price: 2490, img: "https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=400&q=80" },
+            { id: 12, name: "多功能三層推車", category: "多功能推車", price: 899, img: "https://images.unsplash.com/photo-1584622650111-993a426fbf0a?auto=format&fit=crop&w=400&q=80" },
+            { id: 13, name: "落地收納衣架", category: "客廳家具", price: 1280, img: "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?auto=format&fit=crop&w=400&q=80" },
+            { id: 14, name: "極簡陶藝花瓶", category: "居家裝飾", price: 550, img: "https://images.unsplash.com/photo-1581783342308-f792dbdd27c5?auto=format&fit=crop&w=400&q=80" },
+            { id: 15, name: "棉質舒適地墊", category: "織品地毯", price: 380, img: "https://images.unsplash.com/photo-1579656381226-5fc0f0100c3b?auto=format&fit=crop&w=400&q=80" }
+        ];
+
+        let cart = [];
+
+        // 初始化商品列表
+        function renderProducts() {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = products.map(p => `
+                <div class="product-card">
+                    <img src="${p.img}" alt="${p.name}" class="product-img">
+                    <div class="product-info">
+                        <div>
+                            <div class="product-name">${p.name}</div>
+                            <div class="product-category">${p.category}</div>
+                        </div>
+                        <div class="product-footer">
+                            <span class="product-price">NT$ ${p.price.toLocaleString()}</span>
+                            <button class="add-to-cart" onclick="addToCart(${p.id}, event)">加入購物車</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 加入購物車與帶翅膀的百鈔特效
+        function addToCart(productId, event) {
+            const product = products.find(p => p.id === productId);
+            cart.push(product);
+            updateCartUI();
+
+            // 觸發帶翅膀的大鈔特效
+            triggerWingedMoneyEffect(event.clientX, event.clientY);
+        }
+
+        // 帶翅膀的百鈔特效實作（慢速、大尺寸、翅膀百鈔）
+        function triggerWingedMoneyEffect(startX, startY) {
+            const cartBtn = document.querySelector('.cart-btn');
+            const cartRect = cartBtn.getBoundingClientRect();
+            
+            // 使用帶翅膀與百鈔意象的組合
+            const wingedSymbols = ['🪽🧧', '🪽💵', '🪽💴', '🪽🎫'];
+
+            // 每次噴出 5 張帶翅膀的百鈔
+            for (let i = 0; i < 5; i++) {
+                const money = document.createElement('div');
+                money.className = 'flying-money';
+                money.innerText = wingedSymbols[Math.floor(Math.random() * wingedSymbols.length)];
+                
+                money.style.left = `${startX}px`;
+                money.style.top = `${startY}px`;
+
+                // 隨機中間飄浮點（製造華麗的展翅飛翔感）
+                const midX = (Math.random() - 0.5) * 400;
+                const midY = -180 - Math.random() * 100;
+
+                // 目標購物車中心點
+                const endX = cartRect.left + cartRect.width / 2 - startX;
+                const endY = cartRect.top + cartRect.height / 2 - startY;
+
+                money.style.setProperty('--mid-x', `${midX}px`);
+                money.style.setProperty('--mid-y', `${midY}px`);
+                money.style.setProperty('--end-x', `${endX}px`);
+                money.style.setProperty('--end-y', `${endY}px`);
+
+                document.body.appendChild(money);
+
+                // 1.8 秒後移除
+                setTimeout(() => {
+                    money.remove();
+                }, 1800);
+            }
+        }
+
+        // 更新購物車介面
+        function updateCartUI() {
+            const cartCount = document.getElementById('cart-count');
+            const cartItems = document.getElementById('cart-items');
+            const totalAmount = document.getElementById('total-amount');
+
+            cartCount.innerText = cart.length;
+
+            if (cart.length === 0) {
+                cartItems.innerHTML = `<p style="color: #888; text-align: center; margin-top: 20px;">購物車目前是空的</p>`;
+                totalAmount.innerText = 'NT$ 0';
+                return;
+            }
+
+            let total = 0;
+            cartItems.innerHTML = cart.map((item, index) => {
+                total += item.price;
+                return `
+                    <div class="cart-item">
+                        <div>
+                            <div style="font-weight: 500; font-size: 14px;">${item.name}</div>
+                            <div style="color: #c0392b; font-size: 13px;">NT$ ${item.price.toLocaleString()}</div>
+                        </div>
+                        <button onclick="removeFromCart(${index})" style="background:none; border:none; color:#e74c3c; cursor:pointer; font-size: 13px;">移除</button>
+                    </div>
+                `;
+            }).join('');
+
+            totalAmount.innerText = `NT$ ${total.toLocaleString()}`;
+        }
+
+        // 移除購物車商品
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+        }
+
+        // 切換側邊欄顯示
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('overlay');
+            sidebar.classList.toggle('open');
+            overlay.classList.toggle('show');
+        }
+
+        // 初始化載入
+        renderProducts();
+    </script>
+</body>
+</html>
